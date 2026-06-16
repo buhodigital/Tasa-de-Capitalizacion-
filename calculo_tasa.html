@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COVAPROSIN — Cálculo de Tasa de Capitalización</title>
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+  /* ── Tabs ── */
+  .tabcontent { display: none; padding: 16px 0; }
+  .tabcontent.active { display: block; }
+  .w3-bar-item.tab-active { background: #003366 !important; color: #fff !important; font-weight: bold; }
+
+  /* ── Cards ── */
+  .card { border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.12); margin-bottom: 16px; }
+  .card-hdr { padding: 10px 16px; }
+  .card-hdr h4 { margin: 0; color: #fff; letter-spacing: .5px; }
+  .card-body { padding: 14px 16px; background: #fff; }
+
+  /* ── Form fields ── */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: .78em; font-weight: bold; color: #555; margin-bottom: 3px; text-transform: uppercase; letter-spacing: .3px; }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px;
+    border: 1px solid #ccc; border-radius: 5px;
+    font-size: .95em; background: #fafafa;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: #1565c0; outline: none;
+    box-shadow: 0 0 0 3px rgba(21,101,192,.15);
+    background: #fff;
+  }
+  .field input.money { color: #1b5e20; font-weight: bold; }
+  .req { color: #c62828; }
+  hr.div { border: none; border-top: 1px solid #e8e8e8; margin: 12px 0; }
+
+  /* ── Result boxes ── */
+  .rbox { border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
+  .rbox-amber  { background: #fff8e1; border-left: 4px solid #ffa000; }
+  .rbox-blue   { background: #e3f2fd; border-left: 4px solid #1976d2; }
+  .rbox-green  { background: #e8f5e9; border-left: 4px solid #388e3c; }
+  .rbox-orange { background: #fff3e0; border-left: 4px solid #e64a19; }
+  .rbox-grey   { background: #f5f5f5; border-left: 4px solid #9e9e9e; }
+
+  .calc-row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 0; }
+  .calc-lbl { color: #666; font-size: .88em; }
+  .calc-val { font-weight: bold; color: #1565c0; font-size: .95em; }
+
+  /* ── TC big display ── */
+  .tc-big { font-size: 1.6em; font-weight: bold; color: #1565c0; }
+  .tc-formula { font-family: monospace; font-size: .8em; color: #777; margin: 4px 0 6px; }
+
+  /* ── Formula panel ── */
+  .formula-panel {
+    background: #f9fbe7; border: 1px solid #c5e1a5;
+    border-radius: 6px; padding: 12px; text-align: center;
+    font-family: monospace; margin-top: 12px;
+  }
+  .formula-panel .frac { border-top: 1px solid #555; display: inline-block; padding-top: 3px; }
+
+  /* ── Summary bar ── */
+  .summary-bar { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .summary-hdr { background: #e65100; padding: 10px 16px; }
+  .summary-hdr h4 { margin: 0; color: #fff; }
+  .summary-col { text-align: center; padding: 14px; border-right: 1px solid #f0f0f0; }
+  .summary-col:last-child { border-right: none; }
+  .summary-lbl { color: #888; font-size: .82em; text-transform: uppercase; margin: 0 0 4px; }
+  .summary-val { font-size: 1.4em; font-weight: bold; color: #1565c0; }
+  .summary-prom { font-size: 2em; font-weight: bold; color: #e65100; }
+
+  /* ── Renta final box ── */
+  .renta-final {
+    background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+    border-radius: 10px; padding: 20px; text-align: center; margin-top: 16px;
+    box-shadow: 0 4px 12px rgba(27,94,32,.35);
+  }
+  .renta-final .lbl { color: #a5d6a7; font-size: .85em; text-transform: uppercase; letter-spacing: .8px; }
+  .renta-final .val { color: #fff; font-size: 2.2em; font-weight: bold; margin-top: 4px; }
+
+  /* ── History table ── */
+  .hist-table { width: 100%; border-collapse: collapse; font-size: .88em; }
+  .hist-table th { background: #37474f; color: #fff; padding: 10px 12px; text-align: left; font-weight: normal; }
+  .hist-table td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  .hist-table tr:hover td { background: #e3f2fd; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: .78em; font-weight: bold; }
+  .badge-blue   { background: #1565c0; color: #fff; }
+  .badge-orange { background: #e64a19; color: #fff; }
+  .badge-green  { background: #2e7d32; color: #fff; }
+  .badge-count  { background: #c62828; color: #fff; font-size: .72em; padding: 1px 7px; margin-left: 4px; }
+
+  /* ── Buttons ── */
+  .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; font-size: .9em; font-weight: bold; transition: opacity .2s; }
+  .btn:hover { opacity: .85; }
+  .btn-sm { padding: 5px 11px; font-size: .82em; }
+  .btn-blue   { background: #1565c0; color: #fff; }
+  .btn-green  { background: #2e7d32; color: #fff; }
+  .btn-white  { background: #fff; color: #333; border: 1px solid #ccc; }
+  .btn-red    { background: #c62828; color: #fff; }
+  .btn-amber  { background: #ffa000; color: #fff; }
+
+  /* ── Toast ── */
+  #toast {
+    display: none; position: fixed; bottom: 24px; right: 24px;
+    padding: 12px 20px; border-radius: 6px; color: #fff;
+    font-size: .9em; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── Sync badge ── */
+  .sync-note { font-size: .75em; color: #888; font-style: italic; margin-top: 4px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 800px) {
+    .w3-third { width: 100% !important; }
+    .summary-col { border-right: none; border-bottom: 1px solid #f0f0f0; }
+  }
+
+  /* ── Tasa ── */
+  .ba-pill { border-radius:5px; padding:8px 18px; cursor:pointer; font-size:.9em; border:1px solid #ccc; background:#fff; color:#333; transition:all .2s; }
+  .ba-pill:hover { background:#e3f2fd; }
+  .ba-pill.ba-active { background:#1565c0 !important; color:#fff !important; border-color:#1565c0 !important; font-weight:bold; }
+  .ba-panel { display:none; }
+  .ba-panel.ba-active { display:block; }
+
+  /* Adjustment table */
+  .ba-adj-table { border-collapse:collapse; width:100%; min-width:560px; font-size:.88em; }
+  .ba-adj-table th { padding:7px 10px; color:#fff; font-weight:normal; text-align:center; }
+  .ba-adj-table td { padding:7px 10px; border:1px solid #e0e0e0; text-align:center; vertical-align:middle; }
+  .ba-adj-table td.concepto { text-align:left; font-weight:bold; color:#333; background:#fafafa; min-width:170px; }
+  .ba-adj-table tfoot td { font-weight:bold; border-top:2px solid #bbb; }
+  .ba-adj-table .row-sum td { background:#fff8e1; color:#e65100; border-top:2px solid #ffb300; }
+  .ba-adj-table .row-risk td { background:#f5f5f5; color:#888; font-size:.82em; }
+  .ba-adj-table .row-adj td { background:#e8f5e9; color:#2e7d32; }
+
+  /* Radio chips */
+  .ba-radio-cell input[type="radio"] { display:none; }
+  .ba-radio-cell label {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; border-radius:50%; cursor:pointer;
+    font-size:.75em; font-weight:bold; border:2px solid transparent;
+    transition:all .15s; user-select:none;
+  }
+  .ba-lbl-ig  { background:#e8f5e9; color:#2e7d32; border-color:#a5d6a7; }
+  .ba-lbl-sm  { background:#e3f2fd; color:#1565c0; border-color:#90caf9; }
+  .ba-lbl-sn  { background:#fff3e0; color:#e65100; border-color:#ffcc80; }
+  .ba-lbl-dm  { background:#ede7f6; color:#4527a0; border-color:#b39ddb; }
+  .ba-lbl-dn  { background:#ffebee; color:#c62828; border-color:#ef9a9a; }
+  input[type="radio"]:checked + .ba-lbl-ig { background:#2e7d32; color:#fff; border-color:#2e7d32; box-shadow:0 0 0 3px rgba(46,125,50,.25); }
+  input[type="radio"]:checked + .ba-lbl-sm { background:#1565c0; color:#fff; border-color:#1565c0; box-shadow:0 0 0 3px rgba(21,101,192,.25); }
+  input[type="radio"]:checked + .ba-lbl-sn { background:#e65100; color:#fff; border-color:#e65100; box-shadow:0 0 0 3px rgba(230,81,0,.25); }
+  input[type="radio"]:checked + .ba-lbl-dm { background:#4527a0; color:#fff; border-color:#4527a0; box-shadow:0 0 0 3px rgba(69,39,160,.25); }
+  input[type="radio"]:checked + .ba-lbl-dn { background:#c62828; color:#fff; border-color:#c62828; box-shadow:0 0 0 3px rgba(198,40,40,.25); }
+
+  .ba-total-card { border-radius:10px; padding:20px; text-align:center; margin-top:12px; }
+  .ba-total-lbl { font-size:.78em; color:#888; text-transform:uppercase; letter-spacing:.5px; }
+  .ba-total-val { font-size:2.8em; font-weight:bold; margin:4px 0; }
+  .ba-total-sub { font-size:.8em; color:#aaa; }
+
+  /* ── Print ── */
+  @media print {
+    .no-print { display: none !important; }
+    .tabcontent { display: block !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<div class="w3-container" style="background:linear-gradient(135deg,#002147 0%,#004080 100%); padding:18px 24px;">
+  <div style="max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <div style="color:#90caf9; font-size:.8em; letter-spacing:2px; text-transform:uppercase;">COVAPROSIN</div>
+      <h2 style="margin:2px 0; color:#fff; font-size:1.35em;">MÉTODO DE MERCADO — CONSTRUCCIÓN</h2>
+      <div style="color:#90caf9; font-size:.82em;">Cálculo de Tasa de Capitalización y Renta Mensual Propuesta</div>
+    </div>
+    <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-white" onclick="nuevoRegistro()">＋ Nuevo</button>
+      <button class="btn btn-green" onclick="guardarRegistro()">💾 Guardar registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ TABS ════════════════════ -->
+<div class="no-print" style="background:#1565c0; max-width:100%;">
+  <div style="max-width:1280px; margin:0 auto;">
+    <div class="w3-bar" style="background:transparent;">
+      <button class="w3-bar-item w3-button tab-active" id="tab-tcMercado"
+              onclick="abrirTab(event,'tcMercado')" style="color:#fff; padding:14px 22px;">
+        📊 TC-Mercado
+      </button>
+      <button class="w3-bar-item w3-button" id="tab-rentaMensual"
+              onclick="abrirTab(event,'rentaMensual')" style="color:#90caf9; padding:14px 22px;">
+        🏠 Renta Mensual
+      </button>
+      <button class="w3-bar-item w3-button" id="tab-historial"
+              onclick="abrirTab(event,'historial')" style="color:#90caf9; padding:14px 22px;">
+        🗂 Historial <span class="badge badge-count" id="badgeCount" style="display:none">0</span>
+      </button>
+      <button class="w3-bar-item w3-button" id="tab-bravoArmejo"
+              onclick="abrirTab(event,'bravoArmejo')" style="color:#90caf9; padding:14px 22px;">
+        📐 Tasa por Tipo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ MAIN CONTENT ════════════════════ -->
+<div style="max-width:1280px; margin:0 auto; padding:0 12px 40px;">
+
+<!-- ──────────────── TAB: TC-MERCADO ──────────────── -->
+<div id="tcMercado" class="tabcontent active">
+
+  <div class="w3-row-padding" style="margin-top:4px;">
+
+    <!-- ── SUJETO ── -->
+    <div class="w3-third">
+      <div class="card">
+        <div class="card-hdr" style="background:#1565c0;">
+          <h4>SUJETO</h4>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Tipo de Inmueble</label>
+            <select id="s_inmueble" onchange="calcularTodos()">
+              <option>CASA HABITACIÓN</option><option>LOCAL COMERCIAL</option>
+              <option>BODEGA</option><option>OFICINA</option><option>TERRENO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Dirección <span class="req">*</span></label>
+            <input type="text" id="s_direccion" placeholder="Calle, No., Fracc., Municipio" oninput="calcularTodos()">
+          </div>
+          <div class="w3-row-padding">
+            <div class="w3-half">
+              <div class="field">
+                <label>Edad (años)</label>
+                <input type="number" id="s_edad" placeholder="20" min="0" oninput="calcularTodos()">
+              </div>
+            </div>
+            <div class="w3-half">
+              <div class="field">
+                <label>Tipo</label>
+                <select id="s_tipo" onchange="calcularTodos()">
+                  <option>MEDIO</option><option>RESIDENCIAL</option>
+                  <option>ECONÓMICO</option><option>INTERÉS SOCIAL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Estado de Conservación</label>
+            <select id="s_edocons" onchange="calcularTodos()">
+              <option>MUY BUENO</option><option>BUENO</option>
+              <option>REGULAR</option><option>MALO</option><option>MUY MALO</option>
+            </select>
+          </div>
+          <hr class="div">
+          <div class="w3-row-padding">
+            <div class="w3-half">
+              <div class="field">
+                <label>ST — Terreno (m²) <span class="req">*</span></label>
+                <input type="number" id="s_st" placeholder="166" min="0" step="0.01" oninput="calcularTodos()">
+              </div>
+            </div>
+            <div class="w3-half">
+              <div class="field">
+                <label>SC — Construcc. (m²) <span class="req">*</span></label>
+                <input type="number" id="s_sc" placeholder="397" min="0" step="0.01" oninput="calcularTodos()">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Link / Referencia</label>
+            <input type="text" id="s_link" placeholder="https://maps.app.goo.gl/..." oninput="calcularTodos()">
+          </div>
+          <div class="rbox rbox-blue">
+            <div class="calc-row">
+              <span class="calc-lbl">SC / ST =</span>
+              <span class="calc-val" id="s_scst">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPARABLE 1 ── -->
+    <div class="w3-third">
+      <div class="card">
+        <div class="card-hdr" style="background:#00695c;">
+          <h4>COMPARABLE 1</h4>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Tipo de Inmueble</label>
+            <select id="c1_inmueble" onchange="calcularTodos()">
+              <option>CASA HABITACIÓN</option><option>LOCAL COMERCIAL</option>
+              <option>BODEGA</option><option>OFICINA</option><option>TERRENO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Dirección <span class="req">*</span></label>
+            <input type="text" id="c1_direccion" placeholder="Calle, No., Fracc., Municipio" oninput="calcularTodos()">
+          </div>
+          <div class="w3-row-padding">
+            <div class="w3-half">
+              <div class="field">
+                <label>Edad (años)</label>
+                <input type="number" id="c1_edad" placeholder="10" min="0" oninput="calcularTodos()">
+              </div>
+            </div>
+            <div class="w3-half">
+              <div class="field">
+                <label>Tipo</label>
+                <select id="c1_tipo" onchange="calcularTodos()">
+                  <option>MEDIO</option><option>RESIDENCIAL</option>
+                  <option>ECONÓMICO</option><option>INTERÉS SOCIAL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Estado de Conservación</label>
+            <select id="c1_edocons" onchange="calcularTodos()">
+              <option>MUY BUENO</option><option>BUENO</option>
+              <option>REGULAR</option><option>MALO</option><option>MUY MALO</option>
+            </select>
+          </div>
+          <hr class="div">
+          <div class="w3-row-padding">
+            <div class="w3-half">
+              <div class="field">
+                <label>ST — Terreno (m²)</label>
+                <input type="number" id="c1_st" placeholder="144" min="0" step="0.01" oninput="calcularTodos()">
+              </div>
+            </div>
+            <div class="w3-half">
+              <div class="field">
+                <label>SC — Construcc. (m²)</label>
+                <input type="number" id="c1_sc" placeholder="220" min="0" step="0.01" oninput="calcularTodos()">
+              </div>
+            </div>
+          </div>
+          <hr class="div">
+          <div class="field">
+            <label>Renta Mensual ($) <span class="req">*</span></label>
+            <input type="number" id="c1_renta" placeholder="15000" min="0" class="money" oninput="calcularTodos()">
+          </div>
+          <div class="field">
+            <label>Valor de Venta ($) <span class="req">*</span></label>
+            <input type="number" id="c1_venta" placeholder="4000000" min="0" class="money" oninput="calcularTodos()">
+          </div>
+          <div class="field">
+            <label>Deducciones (%)</label>
+            <input type="number" id="c1_ded" value="25" min="0" max="100" step="0.1" oninput="calcularTodos()">
+          </div>
+          <div class="field">
+            <label>Link de referencia</label>
+            <input type="text" id="c1_link" placeholder="https://..." oninput="calcularTodos()">
+          </div>
+          <!-- Results -->
+          <div class="rbox rbox-grey">
+            <div class="calc-row">
+              <span class="calc-lbl">SC / ST =</span>
+              <span class="calc-val" id="c1_scst">--</span>
+            </div>
+          </div>
+          <div class="rbox rbox-green">
+            <div class="tc-formula" id="c1_formula">TC = (Renta × 12 × (1 − Ded%)) ÷ Valor venta</div>
+            <div class="calc-row">
+              <span class="calc-lbl" style="font-weight:bold;">TASA DE CAPITALIZACIÓN:</span>
+              <span class="tc-big" id="c1_tc">--.-----%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPARABLE 2 ── -->
+    <div class="w3-third">
+      <div class="card">
+        <div class="card-hdr" style="background:#4527a0;">
+          <h4>COMPARABLE 2</h4>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Tipo de Inmueble</label>
+            <select id="c2_inmueble" onchange="calcularTodos()">
+              <option>CASA HABITACIÓN</option><option>LOCAL COMERCIAL</option>
+              <option>BODEGA</option><option>OFICINA</option><option>TERRENO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Dirección <span class="req">*</span></label>
+            <input type="text" id="c2_direccion" placeholder="Calle, No., Fracc., Municipio" oninput="calcularTodos()">
+          </div>
+          <div class="w3-row-padding">
+            <div class="w3-half">
+              <div class="field">
+                <label>Edad (años)</label>
+                <input type="number" id="c2_edad" placeholder="20" min="0" oninput="calcularTodos()">
+              </div>
+            </div>
+            <div class="w3-half">
+              <div class="field">
+                <label>Tipo</label>
+                <select id="c2_tipo" onchange="calcularTodos()">
+                  <option>MEDIO</option><option>RESIDENCIAL</option>
+                  <option>ECONÓMICO</option><option>INTERÉS SOCIAL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Estado de Conservación</label>
+            <select id="c2_edocons" onchange="calcularTodos()">
+              <option>MUY BUENO</option><option>BUENO</option>
+              <option>REGULAR</option><option>MALO</option><option>MUY MALO</option>
+            </select>
+          </div>
+          <hr class="div">
+          <div class="w3-row-padding">
+            <div class="w3-half">
+              <div class="field">
+                <label>ST — Terreno (m²)</label>
+                <input type="number" id="c2_st" placeholder="299" min="0" step="0.01" oninput="calcularTodos()">
+              </div>
+            </div>
+            <div class="w3-half">
+              <div class="field">
+                <label>SC — Construcc. (m²)</label>
+                <input type="number" id="c2_sc" placeholder="240" min="0" step="0.01" oninput="calcularTodos()">
+              </div>
+            </div>
+          </div>
+          <hr class="div">
+          <div class="field">
+            <label>Renta Mensual ($) <span class="req">*</span></label>
+            <input type="number" id="c2_renta" placeholder="22000" min="0" class="money" oninput="calcularTodos()">
+          </div>
+          <div class="field">
+            <label>Valor de Venta ($) <span class="req">*</span></label>
+            <input type="number" id="c2_venta" placeholder="4800000" min="0" class="money" oninput="calcularTodos()">
+          </div>
+          <div class="field">
+            <label>Deducciones (%)</label>
+            <input type="number" id="c2_ded" value="25" min="0" max="100" step="0.1" oninput="calcularTodos()">
+          </div>
+          <div class="field">
+            <label>Link de referencia</label>
+            <input type="text" id="c2_link" placeholder="https://..." oninput="calcularTodos()">
+          </div>
+          <!-- Results -->
+          <div class="rbox rbox-grey">
+            <div class="calc-row">
+              <span class="calc-lbl">SC / ST =</span>
+              <span class="calc-val" id="c2_scst">--</span>
+            </div>
+          </div>
+          <div class="rbox rbox-green">
+            <div class="tc-formula" id="c2_formula">TC = (Renta × 12 × (1 − Ded%)) ÷ Valor venta</div>
+            <div class="calc-row">
+              <span class="calc-lbl" style="font-weight:bold;">TASA DE CAPITALIZACIÓN:</span>
+              <span class="tc-big" id="c2_tc">--.-----%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUMMARY BAR ── -->
+  <div class="summary-bar">
+    <div class="summary-hdr"><h4>RESUMEN — TASAS DE CAPITALIZACIÓN</h4></div>
+    <div class="w3-row">
+      <div class="w3-third summary-col">
+        <div class="summary-lbl">TC — Comparable 1</div>
+        <div class="summary-val" id="sum_tc1">--.-----%</div>
+      </div>
+      <div class="w3-third summary-col">
+        <div class="summary-lbl">TC — Comparable 2</div>
+        <div class="summary-val" id="sum_tc2">--.-----%</div>
+      </div>
+      <div class="w3-third summary-col" style="background:#fff8e1;">
+        <div class="summary-lbl" style="font-weight:bold; color:#e65100;">TC — PROMEDIO (sugerida)</div>
+        <div class="summary-prom" id="sum_prom">--.-----%</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tcMercado -->
+
+<!-- ──────────────── TAB: RENTA MENSUAL ──────────────── -->
+<div id="rentaMensual" class="tabcontent">
+  <div class="w3-row-padding" style="margin-top:4px;">
+
+    <!-- Left: Sujeto -->
+    <div class="w3-third">
+      <div class="card">
+        <div class="card-hdr" style="background:#1565c0;"><h4>SUJETO</h4></div>
+        <div class="card-body">
+          <p class="sync-note">Datos sincronizados desde TC-Mercado</p>
+          <div class="rbox rbox-blue">
+            <div class="calc-row"><span class="calc-lbl">Tipo:</span><span class="calc-val" id="rm_inmueble">--</span></div>
+          </div>
+          <div class="rbox rbox-blue" style="margin-top:6px;">
+            <div class="calc-lbl">Dirección:</div>
+            <div id="rm_direccion" style="font-weight:bold; color:#333; margin-top:4px; font-size:.95em;">--</div>
+          </div>
+          <div class="rbox rbox-grey" style="margin-top:6px;">
+            <div class="calc-row"><span class="calc-lbl">Edad:</span><span class="calc-val" id="rm_edad">--</span></div>
+            <div class="calc-row"><span class="calc-lbl">Estado Cons.:</span><span class="calc-val" id="rm_edocons">--</span></div>
+            <div class="calc-row"><span class="calc-lbl">Tipo:</span><span class="calc-val" id="rm_tipo">--</span></div>
+          </div>
+          <div class="rbox rbox-grey" style="margin-top:6px;">
+            <div class="calc-row"><span class="calc-lbl">ST =</span><span class="calc-val" id="rm_st">-- m²</span></div>
+            <div class="calc-row"><span class="calc-lbl">SC =</span><span class="calc-val" id="rm_sc">-- m²</span></div>
+            <div class="calc-row"><span class="calc-lbl">SC/ST =</span><span class="calc-val" id="rm_scst">--</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle: Datos -->
+    <div class="w3-third">
+      <div class="card">
+        <div class="card-hdr" style="background:#2e7d32;"><h4>DATOS</h4></div>
+        <div class="card-body">
+
+          <!-- TC from comparables -->
+          <div class="rbox rbox-green">
+            <div style="font-size:.78em; font-weight:bold; color:#1b5e20; margin-bottom:6px; text-transform:uppercase;">Tasas de comparables</div>
+            <div class="calc-row"><span class="calc-lbl">TC Comparable 1:</span><span class="calc-val" id="rm_tc1">--</span></div>
+            <div class="calc-row"><span class="calc-lbl">TC Comparable 2:</span><span class="calc-val" id="rm_tc2">--</span></div>
+            <div class="calc-row" style="margin-top:6px; border-top:1px solid #c8e6c9; padding-top:6px;">
+              <span class="calc-lbl" style="font-weight:bold;">TC Promedio:</span>
+              <span style="font-weight:bold; color:#e65100; font-size:1.1em;" id="rm_prom">--</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label>Tasa de Capitalización (%) <span class="req">*</span></label>
+            <input type="number" id="rm_tasa" placeholder="Ej: 3.75" min="0" max="100" step="0.0001"
+                   oninput="calcularRenta()"
+                   style="font-size:1.1em; font-weight:bold; color:#1565c0; border-color:#1565c0;">
+            <div style="margin-top:4px; display:flex; gap:8px; align-items:center;">
+              <button class="btn btn-sm btn-amber" onclick="usarPromedio()" title="Cargar TC promedio de comparables">
+                ↻ Usar promedio
+              </button>
+              <span class="sync-note">Ajustable por el valuador</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Valor Oferta ($) <span class="req">*</span></label>
+            <input type="number" id="rm_valorOferta" placeholder="4800000" min="0" class="money" oninput="calcularRenta()">
+          </div>
+
+          <div class="field">
+            <label>Deducciones (%)</label>
+            <input type="number" id="rm_deducciones" value="25" min="0" max="100" step="0.1" oninput="calcularRenta()">
+          </div>
+
+          <!-- Formula reference -->
+          <div class="formula-panel">
+            <div style="font-size:.75em; color:#558b2f; margin-bottom:8px; text-transform:uppercase; letter-spacing:.5px;">Fórmula</div>
+            <div style="font-size:1em;">
+              <strong>V</strong> = R ÷ T &nbsp;∴&nbsp; <strong>R = V × T</strong>
+            </div>
+            <div style="font-size:.8em; color:#666; margin-top:8px;">
+              Donde: V = Valor oferta, T = Tasa, R = Renta neta anual
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="w3-third">
+      <div class="card">
+        <div class="card-hdr" style="background:#f57f17; color:#000;">
+          <h4 style="color:#333;">RESULTADOS</h4>
+        </div>
+        <div class="card-body">
+
+          <div class="rbox rbox-orange">
+            <div style="font-size:.78em; font-weight:bold; color:#bf360c; text-transform:uppercase; margin-bottom:6px;">Paso 1 — Renta Anual Neta</div>
+            <div class="tc-formula" id="rm_f1">R anual = V × T</div>
+            <div class="calc-row">
+              <span class="calc-lbl">R anual neta =</span>
+              <span class="calc-val" id="rm_anualNeta">$--</span>
+            </div>
+          </div>
+
+          <div class="rbox rbox-blue" style="margin-top:8px;">
+            <div style="font-size:.78em; font-weight:bold; color:#0d47a1; text-transform:uppercase; margin-bottom:6px;">Paso 2 — Renta Mensual Neta</div>
+            <div class="tc-formula" id="rm_f2">R mensual neta = R anual ÷ 12</div>
+            <div class="calc-row">
+              <span class="calc-lbl">R mensual neta =</span>
+              <span class="calc-val" id="rm_mensualNeta">$--</span>
+            </div>
+          </div>
+
+          <div class="rbox rbox-green" style="margin-top:8px;">
+            <div style="font-size:.78em; font-weight:bold; color:#1b5e20; text-transform:uppercase; margin-bottom:6px;">Paso 3 — Renta Mensual Bruta</div>
+            <div class="tc-formula" id="rm_f3">R bruta = R neta ÷ (1 − Ded%)</div>
+            <div class="calc-row">
+              <span class="calc-lbl">R mensual bruta =</span>
+              <span class="calc-val" id="rm_mensualBruta">$--</span>
+            </div>
+          </div>
+
+          <div class="renta-final">
+            <div class="lbl">RENTA MENSUAL PROPUESTA</div>
+            <div class="val" id="rm_resultado">$--</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /rentaMensual -->
+
+<!-- ──────────────── TAB: HISTORIAL ──────────────── -->
+<div id="historial" class="tabcontent">
+  <div class="card" style="margin-top:4px;">
+    <div class="card-hdr" style="background:#37474f; display:flex; justify-content:space-between; align-items:center;">
+      <h4>HISTORIAL DE REGISTROS</h4>
+      <button class="btn btn-sm btn-red no-print" onclick="limpiarHistorial()" style="background:#ef9a9a; color:#b71c1c;">
+        🗑 Limpiar todo
+      </button>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div id="historialContent" style="padding:16px;">
+        <p style="color:#aaa; text-align:center; padding:24px 0;">No hay registros guardados aún.</p>
+      </div>
+    </div>
+  </div>
+</div><!-- /historial -->
+
+<!-- ──────────────── TAB: BRAVO ARMEJO ──────────────── -->
+<div id="bravoArmejo" class="tabcontent">
+
+  <!-- Sub-section pills -->
+  <div style="display:flex; gap:8px; margin:12px 0 12px; flex-wrap:wrap; align-items:center;">
+    <button class="ba-pill ba-active" id="pill-baCons" onclick="abrirBAPanel(event,'baCons')">🏗 Construcciones</button>
+    <button class="ba-pill" id="pill-baTerr" onclick="abrirBAPanel(event,'baTerr')">🌍 Terrenos Urbanos</button>
+    <button class="ba-pill" id="pill-baAgro" onclick="abrirBAPanel(event,'baAgro')">🌾 Agropecuarios</button>
+  </div>
+
+  <!-- Legend -->
+  <div style="background:#f5f5f5; border-left:4px solid #9e9e9e; padding:8px 14px; margin-bottom:14px; font-size:.82em; color:#555; border-radius:4px; display:flex; gap:16px; flex-wrap:wrap;">
+    <span><span style="background:#2e7d32; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; font-size:.75em; font-weight:bold;">I</span> Igual (0%)</span>
+    <span><span style="background:#1565c0; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; font-size:.75em; font-weight:bold;">S+</span> Similar Mejor (+1%÷7)</span>
+    <span><span style="background:#e65100; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; font-size:.75em; font-weight:bold;">S−</span> Similar Menor (−1%÷7)</span>
+    <span><span style="background:#4527a0; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; font-size:.75em; font-weight:bold;">D+</span> Diferente Mejor (+2%÷7)</span>
+    <span><span style="background:#c62828; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; font-size:.75em; font-weight:bold;">D−</span> Diferente Menor (−2%÷7)</span>
+  </div>
+
+  <!-- ════ CONSTRUCCIONES ════ -->
+  <div id="baCons" class="ba-panel ba-active">
+    <div class="card">
+      <div class="card-hdr" style="background:#1565c0;"><h4>AJUSTES DE TASA DE MERCADO — CONSTRUCCIONES</h4></div>
+      <div class="card-body" style="padding:0; overflow-x:auto;">
+        <div id="ba_const_table"></div>
+      </div>
+    </div>
+    <div class="ba-total-card" style="background:#e3f2fd; border:2px solid #1565c0;">
+      <div class="ba-total-lbl">AJUSTE TOTAL — CONSTRUCCIONES</div>
+      <div class="ba-total-val" id="ba_const_total_val" style="color:#1565c0;">+0.0000%</div>
+      <div class="ba-total-sub">Ajuste = Net.Similares × (1%÷7) + Net.Diferentes × (2%÷7)</div>
+    </div>
+  </div>
+
+  <!-- ════ TERRENOS ════ -->
+  <div id="baTerr" class="ba-panel">
+    <div class="card">
+      <div class="card-hdr" style="background:#00695c;"><h4>AJUSTES DE TASA DE MERCADO — TERRENOS URBANOS</h4></div>
+      <div class="card-body" style="padding:0; overflow-x:auto;">
+        <div id="ba_terr_table"></div>
+      </div>
+    </div>
+    <div class="ba-total-card" style="background:#e0f2f1; border:2px solid #00695c;">
+      <div class="ba-total-lbl">AJUSTE TOTAL — TERRENOS URBANOS</div>
+      <div class="ba-total-val" id="ba_terr_total_val" style="color:#00695c;">+0.0000%</div>
+      <div class="ba-total-sub">Ajuste = Net.Similares × (1%÷7) + Net.Diferentes × (2%÷7)</div>
+    </div>
+  </div>
+
+  <!-- ════ AGROPECUARIOS ════ -->
+  <div id="baAgro" class="ba-panel">
+    <div class="card">
+      <div class="card-hdr" style="background:#2e7d32;"><h4>AJUSTES DE TASA DE MERCADO — AGROPECUARIOS</h4></div>
+      <div class="card-body" style="padding:0; overflow-x:auto;">
+        <div id="ba_agro_table"></div>
+      </div>
+    </div>
+    <div class="ba-total-card" style="background:#e8f5e9; border:2px solid #2e7d32;">
+      <div class="ba-total-lbl">AJUSTE TOTAL — AGROPECUARIOS</div>
+      <div class="ba-total-val" id="ba_agro_total_val" style="color:#2e7d32;">+0.0000%</div>
+      <div class="ba-total-sub">Ajuste = Net.Similares × (1%÷7) + Net.Diferentes × (2%÷7)</div>
+    </div>
+  </div>
+
+</div><!-- /bravoArmejo -->
+
+</div><!-- /max-width container -->
+
+<!-- Footer -->
+<div class="no-print" style="background:#002147; padding:14px 24px; text-align:center;">
+  <span style="color:#546e7a; font-size:.8em;">COVAPROSIN — Método de Mercado Construcción | Cálculo de Tasa de Capitalización</span>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+'use strict';
+
+// ── State ──────────────────────────────────────────────
+const state = { tc1: null, tc2: null };
+
+// ── Formatters ─────────────────────────────────────────
+function fmtMXN(n) {
+  if (n === null || n === undefined || isNaN(n)) return '$--';
+  return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPct(n, dec = 4) {
+  if (n === null || isNaN(n)) return '--.-----%';
+  return (n * 100).toFixed(dec) + '%';
+}
+function fmtNum(n, dec = 4) {
+  if (isNaN(n) || n === 0) return '--';
+  return n.toFixed(dec);
+}
+function getNum(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function getText(id) { return document.getElementById(id).value.trim(); }
+function setText(id, v) { document.getElementById(id).textContent = v; }
+
+// ── Tabs ───────────────────────────────────────────────
+function abrirTab(evt, nombre) {
+  document.querySelectorAll('.tabcontent').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.w3-bar-item').forEach(el => el.classList.remove('tab-active'));
+  document.getElementById(nombre).classList.add('active');
+  evt.currentTarget.classList.add('tab-active');
+  if (nombre === 'historial')    mostrarHistorial();
+  if (nombre === 'rentaMensual') sincronizarRenta();
+  if (nombre === 'bravoArmejo')  { initBravoArmejo(); }
+}
+
+// ── Core Calculations ──────────────────────────────────
+function calcularTC(prefix) {
+  const renta = getNum(prefix + '_renta');
+  const venta = getNum(prefix + '_venta');
+  const ded   = getNum(prefix + '_ded') / 100;
+  const st    = getNum(prefix + '_st');
+  const sc    = getNum(prefix + '_sc');
+
+  setText(prefix + '_scst', st > 0 ? fmtNum(sc / st) : '--');
+
+  if (renta > 0 && venta > 0) {
+    const tc = (renta * 12 * (1 - ded)) / venta;
+    const rentaAnual = (renta * 12).toLocaleString('es-MX');
+    const dedPct = (ded * 100).toFixed(2);
+    document.getElementById(prefix + '_formula').textContent =
+      `TC = ($${renta.toLocaleString('es-MX')} × 12) × (1 − ${dedPct}%) ÷ $${venta.toLocaleString('es-MX')}`;
+    setText(prefix + '_tc', fmtPct(tc));
+    return tc;
+  }
+  document.getElementById(prefix + '_formula').textContent =
+    'TC = (Renta × 12 × (1 − Ded%)) ÷ Valor venta';
+  setText(prefix + '_tc', '--.-----%');
+  return null;
+}
+
+function calcularTodos() {
+  // Sujeto
+  const s_st = getNum('s_st'), s_sc = getNum('s_sc');
+  setText('s_scst', s_st > 0 ? fmtNum(s_sc / s_st) : '--');
+
+  // Comparables
+  state.tc1 = calcularTC('c1');
+  state.tc2 = calcularTC('c2');
+
+  // Summary
+  setText('sum_tc1', fmtPct(state.tc1));
+  setText('sum_tc2', fmtPct(state.tc2));
+
+  if (state.tc1 !== null && state.tc2 !== null) {
+    setText('sum_prom', fmtPct((state.tc1 + state.tc2) / 2));
+  } else if (state.tc1 !== null) {
+    setText('sum_prom', fmtPct(state.tc1) + ' (1 comp.)');
+  } else if (state.tc2 !== null) {
+    setText('sum_prom', fmtPct(state.tc2) + ' (1 comp.)');
+  } else {
+    setText('sum_prom', '--.-----%');
+  }
+}
+
+function calcularRenta() {
+  const tasa        = getNum('rm_tasa') / 100;
+  const valorOferta = getNum('rm_valorOferta');
+  const ded         = getNum('rm_deducciones') / 100;
+
+  if (tasa > 0 && valorOferta > 0) {
+    const anualNeta    = valorOferta * tasa;
+    const mensualNeta  = anualNeta / 12;
+    const mensualBruta = mensualNeta / (1 - ded);
+    const tasaPct      = (tasa * 100).toFixed(4) + '%';
+    const dedPct       = (ded * 100).toFixed(2) + '%';
+
+    document.getElementById('rm_f1').textContent =
+      `R anual = ${fmtMXN(valorOferta)} × ${tasaPct}`;
+    document.getElementById('rm_f2').textContent =
+      `R mensual neta = ${fmtMXN(anualNeta)} ÷ 12`;
+    document.getElementById('rm_f3').textContent =
+      `R bruta = ${fmtMXN(mensualNeta)} ÷ (1 − ${dedPct})`;
+
+    setText('rm_anualNeta',    fmtMXN(anualNeta));
+    setText('rm_mensualNeta',  fmtMXN(mensualNeta));
+    setText('rm_mensualBruta', fmtMXN(mensualBruta));
+    setText('rm_resultado',    fmtMXN(mensualBruta));
+  } else {
+    ['rm_anualNeta','rm_mensualNeta','rm_mensualBruta','rm_resultado'].forEach(id => setText(id, '$--'));
+    document.getElementById('rm_f1').textContent = 'R anual = V × T';
+    document.getElementById('rm_f2').textContent = 'R mensual neta = R anual ÷ 12';
+    document.getElementById('rm_f3').textContent = 'R bruta = R neta ÷ (1 − Ded%)';
+  }
+}
+
+function sincronizarRenta() {
+  // Sujeto mirror
+  setText('rm_inmueble',  getText('s_inmueble') || '--');
+  setText('rm_direccion', getText('s_direccion') || '--');
+  const edad = getText('s_edad');
+  setText('rm_edad',    edad ? edad + ' años' : '--');
+  setText('rm_edocons', getText('s_edocons') || '--');
+  setText('rm_tipo',    getText('s_tipo') || '--');
+  const st = getText('s_st'), sc = getText('s_sc');
+  setText('rm_st',   st ? st + ' m²' : '-- m²');
+  setText('rm_sc',   sc ? sc + ' m²' : '-- m²');
+  const stN = parseFloat(st) || 0, scN = parseFloat(sc) || 0;
+  setText('rm_scst', stN > 0 ? fmtNum(scN / stN) : '--');
+
+  // TC display
+  setText('rm_tc1',  fmtPct(state.tc1));
+  setText('rm_tc2',  fmtPct(state.tc2));
+  const promElem = document.getElementById('sum_prom').textContent;
+  setText('rm_prom', promElem);
+
+  // Auto-suggest tasa if field is empty
+  const tasaEl = document.getElementById('rm_tasa');
+  if (!tasaEl.value && state.tc1 !== null && state.tc2 !== null) {
+    tasaEl.value = ((state.tc1 + state.tc2) / 2 * 100).toFixed(4);
+  }
+
+  calcularRenta();
+}
+
+function usarPromedio() {
+  if (state.tc1 !== null && state.tc2 !== null) {
+    document.getElementById('rm_tasa').value = ((state.tc1 + state.tc2) / 2 * 100).toFixed(4);
+    calcularRenta();
+    showToast('Tasa actualizada con el promedio de comparables', '#1565c0');
+  } else if (state.tc1 !== null) {
+    document.getElementById('rm_tasa').value = (state.tc1 * 100).toFixed(4);
+    calcularRenta();
+    showToast('Tasa del Comparable 1 aplicada', '#1565c0');
+  } else {
+    showToast('Ingresa datos de los comparables primero', '#c62828');
+  }
+}
+
+// ── Data Helpers ───────────────────────────────────────
+function getSelectValue(id) { return document.getElementById(id).value; }
+
+function recopilarDatos() {
+  return {
+    id: Date.now().toString(),
+    fecha: new Date().toLocaleString('es-MX', { dateStyle:'short', timeStyle:'short' }),
+    sujeto: {
+      inmueble:  getSelectValue('s_inmueble'),
+      direccion: getText('s_direccion'),
+      edad:      getText('s_edad'),
+      edocons:   getSelectValue('s_edocons'),
+      tipo:      getSelectValue('s_tipo'),
+      st:        getText('s_st'),
+      sc:        getText('s_sc'),
+      link:      getText('s_link'),
+    },
+    comp1: {
+      inmueble:    getSelectValue('c1_inmueble'),
+      direccion:   getText('c1_direccion'),
+      edad:        getText('c1_edad'),
+      edocons:     getSelectValue('c1_edocons'),
+      tipo:        getSelectValue('c1_tipo'),
+      st:          getText('c1_st'),
+      sc:          getText('c1_sc'),
+      rentaMensual:getText('c1_renta'),
+      valorVenta:  getText('c1_venta'),
+      deducciones: getText('c1_ded'),
+      link:        getText('c1_link'),
+    },
+    comp2: {
+      inmueble:    getSelectValue('c2_inmueble'),
+      direccion:   getText('c2_direccion'),
+      edad:        getText('c2_edad'),
+      edocons:     getSelectValue('c2_edocons'),
+      tipo:        getSelectValue('c2_tipo'),
+      st:          getText('c2_st'),
+      sc:          getText('c2_sc'),
+      rentaMensual:getText('c2_renta'),
+      valorVenta:  getText('c2_venta'),
+      deducciones: getText('c2_ded'),
+      link:        getText('c2_link'),
+    },
+    renta: {
+      tasa:        getText('rm_tasa'),
+      valorOferta: getText('rm_valorOferta'),
+      deducciones: getText('rm_deducciones'),
+    },
+    resultados: {
+      tc1:             document.getElementById('c1_tc').textContent,
+      tc2:             document.getElementById('c2_tc').textContent,
+      tcPromedio:      document.getElementById('sum_prom').textContent,
+      anualNeta:       document.getElementById('rm_anualNeta').textContent,
+      mensualNeta:     document.getElementById('rm_mensualNeta').textContent,
+      rentaMensualBruta: document.getElementById('rm_resultado').textContent,
+    }
+  };
+}
+
+// ── LocalStorage ───────────────────────────────────────
+const LS_KEY = 'covaprosin_tasa_v2';
+
+function getRegistros() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function setRegistros(arr) { localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+
+function guardarRegistro() {
+  if (!getText('s_direccion')) {
+    showToast('⚠ Ingresa la dirección del Sujeto para guardar', '#c62828');
+    return;
+  }
+  sincronizarRenta();
+  const datos = recopilarDatos();
+  const arr = getRegistros();
+  arr.unshift(datos);
+  setRegistros(arr);
+  actualizarBadge(arr.length);
+  showToast('✓ Registro guardado correctamente', '#2e7d32');
+}
+
+function cargarRegistroEnForm(id) {
+  const rec = getRegistros().find(r => r.id === id);
+  if (!rec) return;
+
+  function sv(eid, val) {
+    const el = document.getElementById(eid);
+    if (!el) return;
+    if (el.tagName === 'SELECT') {
+      for (let i = 0; i < el.options.length; i++) {
+        if (el.options[i].value === val) { el.selectedIndex = i; break; }
+      }
+    } else { el.value = val || ''; }
+  }
+
+  sv('s_inmueble',  rec.sujeto.inmueble);  sv('s_direccion', rec.sujeto.direccion);
+  sv('s_edad',      rec.sujeto.edad);      sv('s_edocons',   rec.sujeto.edocons);
+  sv('s_tipo',      rec.sujeto.tipo);      sv('s_st',        rec.sujeto.st);
+  sv('s_sc',        rec.sujeto.sc);        sv('s_link',      rec.sujeto.link);
+
+  sv('c1_inmueble',    rec.comp1.inmueble);    sv('c1_direccion', rec.comp1.direccion);
+  sv('c1_edad',        rec.comp1.edad);        sv('c1_edocons',   rec.comp1.edocons);
+  sv('c1_tipo',        rec.comp1.tipo);        sv('c1_st',        rec.comp1.st);
+  sv('c1_sc',          rec.comp1.sc);          sv('c1_renta',     rec.comp1.rentaMensual);
+  sv('c1_venta',       rec.comp1.valorVenta);  sv('c1_ded',       rec.comp1.deducciones);
+  sv('c1_link',        rec.comp1.link);
+
+  sv('c2_inmueble',    rec.comp2.inmueble);    sv('c2_direccion', rec.comp2.direccion);
+  sv('c2_edad',        rec.comp2.edad);        sv('c2_edocons',   rec.comp2.edocons);
+  sv('c2_tipo',        rec.comp2.tipo);        sv('c2_st',        rec.comp2.st);
+  sv('c2_sc',          rec.comp2.sc);          sv('c2_renta',     rec.comp2.rentaMensual);
+  sv('c2_venta',       rec.comp2.valorVenta);  sv('c2_ded',       rec.comp2.deducciones);
+  sv('c2_link',        rec.comp2.link);
+
+  sv('rm_tasa',        rec.renta.tasa);
+  sv('rm_valorOferta', rec.renta.valorOferta);
+  sv('rm_deducciones', rec.renta.deducciones);
+
+  calcularTodos();
+  calcularRenta();
+
+  // Switch to TC-Mercado tab
+  document.querySelectorAll('.tabcontent').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.w3-bar-item').forEach(el => el.classList.remove('tab-active'));
+  document.getElementById('tcMercado').classList.add('active');
+  document.getElementById('tab-tcMercado').classList.add('tab-active');
+
+  showToast('✓ Registro cargado en el formulario', '#1565c0');
+}
+
+function eliminarRegistro(id) {
+  if (!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
+  const arr = getRegistros().filter(r => r.id !== id);
+  setRegistros(arr);
+  actualizarBadge(arr.length);
+  mostrarHistorial();
+  showToast('Registro eliminado', '#c62828');
+}
+
+function limpiarHistorial() {
+  const arr = getRegistros();
+  if (arr.length === 0) { showToast('El historial ya está vacío', '#888'); return; }
+  if (!confirm(`¿Eliminar TODOS los ${arr.length} registros? Esta acción no se puede deshacer.`)) return;
+  setRegistros([]);
+  actualizarBadge(0);
+  mostrarHistorial();
+  showToast('Historial limpiado', '#c62828');
+}
+
+function nuevoRegistro() {
+  if (!confirm('¿Limpiar el formulario para iniciar un nuevo registro?')) return;
+  document.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => {
+    if (el.id === 'c1_ded' || el.id === 'c2_ded' || el.id === 'rm_deducciones') {
+      el.value = '25';
+    } else { el.value = ''; }
+  });
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  state.tc1 = null; state.tc2 = null;
+  calcularTodos();
+  calcularRenta();
+  showToast('Formulario listo para nuevo registro', '#1565c0');
+}
+
+// ── Historial Render ───────────────────────────────────
+function mostrarHistorial() {
+  const arr = getRegistros();
+  actualizarBadge(arr.length);
+  const container = document.getElementById('historialContent');
+
+  if (arr.length === 0) {
+    container.innerHTML = '<p style="color:#aaa; text-align:center; padding:32px 0;">No hay registros guardados aún.</p>';
+    return;
+  }
+
+  let html = '<div style="overflow-x:auto;"><table class="hist-table">';
+  html += `<thead><tr>
+    <th>Fecha</th>
+    <th>Sujeto — Dirección</th>
+    <th>TC Comp. 1</th>
+    <th>TC Comp. 2</th>
+    <th>TC Promedio</th>
+    <th>Renta Mensual</th>
+    <th class="no-print">Acciones</th>
+  </tr></thead><tbody>`;
+
+  arr.forEach(rec => {
+    const tc1cls   = rec.resultados.tc1 !== '--.-----%' ? 'badge-blue' : 'badge';
+    const promcls  = rec.resultados.tcPromedio && !rec.resultados.tcPromedio.includes('--') ? 'badge-orange' : 'badge';
+    const rentacls = rec.resultados.rentaMensualBruta !== '$--' ? 'badge-green' : 'badge';
+    html += `<tr>
+      <td style="white-space:nowrap; color:#888; font-size:.82em;">${rec.fecha}</td>
+      <td>
+        <strong style="color:#333;">${rec.sujeto.direccion || '(sin dirección)'}</strong>
+        <br><small style="color:#888;">${rec.sujeto.inmueble} · ${rec.sujeto.tipo}</small>
+      </td>
+      <td><span class="badge ${tc1cls}">${rec.resultados.tc1 || '--'}</span></td>
+      <td><span class="badge ${tc1cls}">${rec.resultados.tc2 || '--'}</span></td>
+      <td><span class="badge ${promcls}">${rec.resultados.tcPromedio || '--'}</span></td>
+      <td><strong style="color:#2e7d32; font-size:1.05em;">${rec.resultados.rentaMensualBruta || '--'}</strong></td>
+      <td class="no-print" style="white-space:nowrap;">
+        <button onclick="cargarRegistroEnForm('${rec.id}')" class="btn btn-sm btn-blue" style="margin:2px;">Cargar</button>
+        <button onclick="eliminarRegistro('${rec.id}')" class="btn btn-sm btn-red" style="margin:2px;">Borrar</button>
+      </td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+function actualizarBadge(n) {
+  const b = document.getElementById('badgeCount');
+  b.textContent = n;
+  b.style.display = n > 0 ? 'inline-block' : 'none';
+}
+
+// ── Toast ──────────────────────────────────────────────
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.style.background = color || '#323232';
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
+
+// ── Bravo Armejo ───────────────────────────────────────
+const BA_CONFIG = {
+  const: {
+    criterios: ['UBICACIÓN','ZONA','EDAD','VIDA ÚTIL REMANENTE','EDO. DE CONSERVACIÓN','PROYECTO','RELACIÓN ST/SC'],
+    defaults:  ['dif_mej','dif_mej','igual','igual','igual','dif_mej','dif_mej']
+  },
+  terr: {
+    criterios: ['UBICACIÓN','ZONA','FORMA','TOPOGRAFÍA','SERVICIOS PÚBLICOS'],
+    defaults:  ['igual','igual','sim_men','sim_mej','sim_mej']
+  },
+  agro: {
+    criterios: ['UBICACIÓN','ACCESOS','CLASIFICACIÓN DEL TERRENO','CARACTERÍSTICAS HIDROLÓGICAS','CLASE AGRONÓMICA','CLIMA','TOPOGRAFÍA'],
+    defaults:  ['igual','igual','igual','sim_men','sim_mej','sim_men','dif_men']
+  }
+};
+
+const BA_OPTS = [
+  { val:'igual',   lbl:'I',  cls:'ba-lbl-ig', netSim:0,  netDif:0  },
+  { val:'sim_mej', lbl:'S+', cls:'ba-lbl-sm', netSim:+1, netDif:0  },
+  { val:'sim_men', lbl:'S−', cls:'ba-lbl-sn', netSim:-1, netDif:0  },
+  { val:'dif_mej', lbl:'D+', cls:'ba-lbl-dm', netSim:0,  netDif:+1 },
+  { val:'dif_men', lbl:'D−', cls:'ba-lbl-dn', netSim:0,  netDif:-1 },
+];
+
+function generarTablaBA(tipo) {
+  const cfg = BA_CONFIG[tipo];
+  const hdrBg = tipo === 'const' ? '#1565c0' : tipo === 'terr' ? '#00695c' : '#4527a0';
+  let html = `<table class="ba-adj-table">
+    <thead>
+      <tr style="background:${hdrBg};">
+        <th style="text-align:left; min-width:200px;">CRITERIO</th>`;
+  BA_OPTS.forEach(o => { html += `<th>${o.lbl}</th>`; });
+  html += `</tr>
+    </thead>
+    <tbody>`;
+
+  cfg.criterios.forEach((crit, i) => {
+    html += `<tr><td class="concepto">${crit}</td>`;
+    BA_OPTS.forEach(o => {
+      const id  = `ba_${tipo}_${i}_${o.val}`;
+      const chk = cfg.defaults[i] === o.val ? 'checked' : '';
+      html += `<td class="ba-radio-cell">
+        <input type="radio" id="${id}" name="ba_${tipo}_${i}" value="${o.val}" ${chk}
+               onchange="calcularAjusteBA('${tipo}')">
+        <label for="${id}" class="${o.cls}">${o.lbl}</label>
+      </td>`;
+    });
+    html += `</tr>`;
+  });
+
+  html += `</tbody>
+    <tfoot>
+      <tr class="row-sum">
+        <td style="text-align:left;">NETOS (Similares / Diferentes)</td>`;
+  BA_OPTS.forEach(() => { html += '<td></td>'; });
+  html += `</tr>
+      <tr class="row-adj">
+        <td style="text-align:left;">AJUSTE = NetSim×(1%÷7) + NetDif×(2%÷7)</td>`;
+  BA_OPTS.forEach(() => { html += '<td></td>'; });
+  html += `</tr>
+    </tfoot>
+  </table>`;
+  return html;
+}
+
+function calcularAjusteBA(tipo) {
+  const cfg = BA_CONFIG[tipo];
+  let netSim = 0, netDif = 0;
+
+  cfg.criterios.forEach((_, i) => {
+    const sel = document.querySelector(`input[name="ba_${tipo}_${i}"]:checked`);
+    if (!sel) return;
+    const opt = BA_OPTS.find(o => o.val === sel.value);
+    if (opt) { netSim += opt.netSim; netDif += opt.netDif; }
+  });
+
+  const ajuste = netSim * (0.01 / 7) + netDif * (0.02 / 7);
+  const sign   = ajuste >= 0 ? '+' : '';
+  const pctStr = sign + (ajuste * 100).toFixed(4) + '%';
+
+  const totalEl = document.getElementById(`ba_${tipo}_total_val`);
+  if (totalEl) {
+    totalEl.textContent = pctStr;
+    totalEl.style.color = ajuste > 0 ? '#2e7d32' : ajuste < 0 ? '#c62828' : '#1565c0';
+  }
+
+  // Update tfoot summary row
+  const tbl = document.querySelector(`#ba_${tipo}_table table`);
+  if (!tbl) return;
+  const rows = tbl.tFoot.rows;
+  if (rows[0]) rows[0].cells[0].textContent = `NETOS: Similares = ${netSim > 0 ? '+' : ''}${netSim}  |  Diferentes = ${netDif > 0 ? '+' : ''}${netDif}`;
+  if (rows[1]) rows[1].cells[0].textContent = `AJUSTE = ${netSim > 0 ? '+' : ''}${netSim}×(1%÷7) + ${netDif > 0 ? '+' : ''}${netDif}×(2%÷7) = ${pctStr}`;
+}
+
+function abrirBAPanel(evt, panelId) {
+  document.querySelectorAll('.ba-panel').forEach(p => p.classList.remove('ba-active'));
+  document.querySelectorAll('.ba-pill').forEach(p => p.classList.remove('ba-active'));
+  document.getElementById(panelId).classList.add('ba-active');
+  evt.currentTarget.classList.add('ba-active');
+}
+
+function initBravoArmejo() {
+  ['const','terr','agro'].forEach(tipo => {
+    const container = document.getElementById(`ba_${tipo}_table`);
+    if (container && !container.querySelector('table')) {
+      container.innerHTML = generarTablaBA(tipo);
+    }
+    calcularAjusteBA(tipo);
+  });
+}
+
+// ── Init ───────────────────────────────────────────────
+(function init() {
+  actualizarBadge(getRegistros().length);
+  calcularTodos();
+  initBravoArmejo();
+})();
+</script>
+</body>
+</html>
